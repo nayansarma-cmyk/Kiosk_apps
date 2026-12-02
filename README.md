@@ -13,7 +13,34 @@ node serve.js
 - Library, for adding and removing apps: `http://localhost:3000/`
 - Kiosk view, read-only with larger tiles: `http://localhost:3000/?kiosk=1`
 
-Set the kiosk's browser start page to the `?kiosk=1` address.
+See "Running on the kiosk" below for setting up the kiosk itself.
+
+## Running on the kiosk
+
+The site installs as a full-screen app on Android signage (portrait touchscreen).
+
+1. Open the site in Chrome on the kiosk.
+2. Open the ⋮ menu and choose **Install app** (on some versions, **Add to Home screen** → **Install**).
+3. Always launch it from the home-screen icon. Launched that way it opens full screen in kiosk mode, with no address bar.
+
+Fallback: install **Fully Kiosk Browser** and set its start URL to `https://<your-site>/?kiosk`.
+
+Kiosk mode turns on by itself when any of these is true:
+
+- the address has `?kiosk`
+- the site was launched as the installed app
+- the screen is portrait and at least 480px wide
+
+Add `?demo` to the address to force kiosk mode off, for example to add or edit apps from a portrait tablet.
+
+In kiosk mode the page:
+
+- hides submitting, editing and removing
+- shows "Tap or press OK to start" if it is not yet full screen; a tap or any key (such as OK on a remote) goes full screen
+- keeps the screen awake
+- hides the mouse cursor after 3 seconds, and blocks right-click, pinch-zoom and text selection outside input fields
+
+Apps that open "as a full page" leave the library's address, so the installed app shows a thin bar with the app's address while they are open. Apps that open "inside the library" stay full screen.
 
 ## Settings
 

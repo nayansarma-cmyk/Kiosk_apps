@@ -2,7 +2,7 @@
   'use strict';
 
   var params = new URLSearchParams(location.search);
-  var KIOSK = params.has('kiosk');
+  var KIOSK = !!window.KIOSK_MODE; // decided in kiosk.js
   var REFRESH_MS = 30000;
 
   // Tile colours: tints of the Capgemini blues and teal.
@@ -38,7 +38,6 @@
   }
 
   if (KIOSK) {
-    document.body.classList.add('kiosk');
     $('kioskHint').textContent = 'Add your own app at ' + location.host;
   }
 

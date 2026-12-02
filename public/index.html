@@ -2,7 +2,10 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta id="viewport" name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0058ab">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="apple-touch-icon" href="/icons/icon-192.png">
   <title>Capgemini app library</title>
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -87,8 +90,14 @@
     </button>
   </div>
 
+  <button id="start" class="start" type="button" hidden>
+    <img src="capgemini-logo-white.svg" alt="Capgemini" width="285" height="65">
+    <span>Tap or press OK to start</span>
+  </button>
+
   <div id="toast" class="toast" role="status" hidden></div>
 
+  <script src="kiosk.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

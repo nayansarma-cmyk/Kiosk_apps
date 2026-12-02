@@ -277,18 +277,66 @@ dialog input:focus, dialog select:focus { outline: 3px solid rgba(18, 171, 219, 
 .kiosk-only { display: none; }
 body.kiosk .kiosk-only { display: inline; }
 body.kiosk .edit-only { display: none !important; }
-body.kiosk .grid { grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 18px; }
-body.kiosk .tile { padding: 22px; }
-body.kiosk .tile-name { font-size: 26px; }
-body.kiosk .badge { width: 60px; height: 60px; border-radius: 15px; font-size: 24px; }
-body.kiosk .tile-desc { font-size: 14px; }
-body.kiosk .search { height: 58px; }
-body.kiosk .search input { font-size: 17px; }
-body.kiosk footer { font-size: 15px; }
+body.kiosk {
+  min-height: 100vh;
+  overscroll-behavior: none;
+  touch-action: pan-x pan-y; /* scrolling only, no pinch or double-tap zoom */
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+body.kiosk input, body.kiosk textarea, body.kiosk select {
+  -webkit-user-select: text;
+  user-select: text;
+}
+body.kiosk.idle, body.kiosk.idle * { cursor: none !important; }
+body.kiosk main { max-width: none; padding: clamp(32px, 6vw, 96px) clamp(20px, 5vw, 80px) 48px; }
+body.kiosk .topbar { height: clamp(60px, 7vw, 96px); padding: 0 clamp(20px, 5vw, 80px); }
+body.kiosk .brand { height: clamp(30px, 3.6vw, 48px); }
+body.kiosk h1 { font-size: clamp(44px, 10vw, 120px); }
+body.kiosk .grid {
+  grid-template-columns: repeat(auto-fill, minmax(max(200px, 22vw), 1fr));
+  gap: clamp(14px, 2vw, 28px);
+}
+body.kiosk .tile { padding: clamp(18px, 2.4vw, 32px); border-radius: clamp(18px, 2.4vw, 30px); }
+body.kiosk .tile-name { font-size: clamp(24px, 3vw, 38px); }
+body.kiosk .badge {
+  width: clamp(56px, 7vw, 92px);
+  height: clamp(56px, 7vw, 92px);
+  border-radius: clamp(14px, 1.8vw, 22px);
+  font-size: clamp(22px, 2.8vw, 36px);
+}
+body.kiosk .tile-desc { font-size: clamp(13px, 1.6vw, 20px); }
+body.kiosk .search { height: clamp(54px, 6vw, 76px); margin-top: clamp(20px, 3vw, 40px); }
+body.kiosk .search input { font-size: clamp(16px, 2vw, 24px); }
+body.kiosk .list-head { font-size: clamp(14px, 1.7vw, 22px); }
+body.kiosk footer { font-size: clamp(14px, 1.6vw, 20px); }
+
+/* "Tap or press OK to start": shown on a kiosk that is not yet full screen */
+.start {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(24px, 5vh, 64px);
+  width: 100%;
+  border: 0;
+  background: var(--bar);
+  color: #fff;
+  font: inherit;
+  font-size: clamp(22px, 4vw, 44px);
+  font-weight: 500;
+  cursor: pointer;
+}
+.start img { width: min(60vw, 520px); height: auto; }
 
 @media (max-width: 600px) {
   main { padding: 36px 20px 32px; }
   .grid { grid-template-columns: repeat(2, 1fr); }
+  .tile-name { font-size: 18px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
