@@ -1,9 +1,11 @@
+/* Capgemini branding: logo blue, vibrant blue accent, Ubuntu typeface. */
 :root {
-  --ink: #12332b;
-  --bar: #0f2d28;
-  --bg: #f5f7f5;
-  --line: #c9d3cf;
-  --muted: #4d5f59;
+  --ink: #0f1f3d;
+  --bar: #0058ab;
+  --accent: #12abdb;
+  --bg: #f4f7fb;
+  --line: #c8d3e0;
+  --muted: #4b5b73;
 }
 
 * { box-sizing: border-box; }
@@ -14,7 +16,7 @@ body {
   margin: 0;
   background: var(--bg);
   color: var(--ink);
-  font-family: "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-family: Ubuntu, "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
   -webkit-tap-highlight-color: transparent;
 }
 
@@ -22,15 +24,12 @@ body {
   display: flex;
   align-items: center;
   gap: 10px;
-  height: 44px;
-  padding: 0 20px;
+  height: 60px;
+  padding: 0 24px;
   background: var(--bar);
   color: #fff;
-  font-weight: 700;
-  font-size: 17px;
-  letter-spacing: -0.02em;
 }
-.logo { width: 18px; height: 18px; fill: #a9e6b4; }
+.brand { display: block; height: 30px; width: auto; }
 
 main {
   max-width: 1000px;
@@ -49,9 +48,10 @@ main {
 h1 {
   margin: 0;
   font-size: clamp(44px, 9vw, 76px);
-  font-weight: 800;
-  letter-spacing: -0.05em;
+  font-weight: 700;
+  letter-spacing: -0.04em;
   line-height: 1.05;
+  color: var(--bar);
 }
 
 .btn {
@@ -65,10 +65,10 @@ h1 {
   color: var(--ink);
   cursor: pointer;
 }
-.btn.primary { background: #173a32; border-color: #173a32; color: #fff; }
+.btn.primary { background: var(--bar); border-color: var(--bar); color: #fff; }
 .btn:disabled { opacity: 0.6; cursor: default; }
-.btn:focus-visible, .link:focus-visible, .tile:focus-visible, .remove:focus-visible, .home:focus-visible {
-  outline: 3px solid #4f9d7c;
+.btn:focus-visible, .link:focus-visible, .tile:focus-visible, .tile-btn:focus-visible, .home:focus-visible {
+  outline: 3px solid var(--accent);
   outline-offset: 2px;
 }
 
@@ -83,7 +83,7 @@ h1 {
   border: 1px solid var(--line);
   border-radius: 10px;
 }
-.search:focus-within { border-color: #4f9d7c; box-shadow: 0 0 0 3px rgba(79, 157, 124, 0.25); }
+.search:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(18, 171, 219, 0.25); }
 .search svg { width: 16px; height: 16px; fill: none; stroke: var(--ink); stroke-width: 1.6; stroke-linecap: round; flex: none; }
 .search input {
   flex: 1;
@@ -163,7 +163,7 @@ h1 {
   overflow: hidden;
 }
 
-.remove {
+.tile-btn {
   position: absolute;
   top: 10px;
   right: 10px;
@@ -177,7 +177,8 @@ h1 {
   line-height: 1;
   cursor: pointer;
 }
-.remove:hover { background: #fff; }
+.tile-btn:hover { background: #fff; }
+.tile-btn.edit { right: 48px; font-size: 16px; }
 
 .empty { margin: 40px 0; color: var(--muted); font-size: 15px; }
 
@@ -206,10 +207,10 @@ dialog {
   border: 0;
   border-radius: 18px;
   color: var(--ink);
-  box-shadow: 0 20px 60px rgba(15, 45, 40, 0.3);
+  box-shadow: 0 20px 60px rgba(15, 31, 61, 0.3);
 }
-dialog::backdrop { background: rgba(15, 45, 40, 0.45); }
-dialog h2 { margin: 0 0 18px; font-size: 26px; font-weight: 800; letter-spacing: -0.04em; }
+dialog::backdrop { background: rgba(15, 31, 61, 0.5); }
+dialog h2 { margin: 0 0 18px; font-size: 26px; font-weight: 700; color: var(--bar); letter-spacing: -0.04em; }
 dialog label { display: block; margin-bottom: 14px; font-size: 13px; font-weight: 600; }
 dialog input, dialog select {
   display: block;
@@ -224,9 +225,10 @@ dialog input, dialog select {
   border: 1px solid var(--line);
   border-radius: 10px;
 }
-dialog input:focus, dialog select:focus { outline: 3px solid rgba(79, 157, 124, 0.4); border-color: #4f9d7c; }
+dialog input:focus, dialog select:focus { outline: 3px solid rgba(18, 171, 219, 0.4); border-color: var(--accent); }
 .logo-row { display: flex; align-items: center; gap: 10px; margin-top: 6px; }
-.logo-row input { margin-top: 0; padding: 8px; font-size: 13px; }
+.logo-row .link { flex: none; white-space: nowrap; font-size: 13px; }
+.logo-row input { margin-top: 0; min-width: 0; flex: 1; padding: 8px; font-size: 13px; }
 .logo-preview { width: 44px; height: 44px; flex: none; object-fit: contain; border: 1px solid var(--line); border-radius: 10px; background: #fff; }
 .opt { font-weight: 400; color: var(--muted); }
 .error { margin: 0 0 14px; color: #a12222; font-size: 13px; }
@@ -253,7 +255,7 @@ dialog input:focus, dialog select:focus { outline: 3px solid rgba(79, 157, 124, 
   box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
   cursor: pointer;
 }
-.home svg { width: 16px; height: 16px; fill: #a9e6b4; }
+.home span { font-size: 18px; line-height: 1; }
 
 .toast {
   position: fixed;

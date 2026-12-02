@@ -5,14 +5,14 @@
   var KIOSK = params.has('kiosk');
   var REFRESH_MS = 30000;
 
+  // Tile colours: tints of the Capgemini blues and teal.
   var PALETTE = [
-    ['#d8eedb', '#12332b'],
-    ['#dde6f8', '#1c2c55'],
-    ['#f6ecc9', '#4a3a0c'],
-    ['#f6dde6', '#55182e'],
-    ['#e6e0f6', '#2f2357'],
-    ['#f8e3d3', '#552a10'],
-    ['#d5eef0', '#0f3a40'],
+    ['#d6e6f5', '#0b2f5c'],
+    ['#d3eff8', '#0a3a52'],
+    ['#dfe3f7', '#1d2460'],
+    ['#d2f1ee', '#0b3d3b'],
+    ['#e4edf7', '#12335a'],
+    ['#cfe0f3', '#0a2a57'],
   ];
 
   var $ = function (id) { return document.getElementById(id); };
@@ -23,6 +23,9 @@
   var frame = $('frame');
 
   var apps = [];
+  var submitCodeRequired = false;
+  var editing = null;       // the app being edited, or null when submitting a new one
+  var logoRemoved = false;  // "Remove logo" was pressed in the form
   var adminPin = sessionStorage.getItem('kioskAdminPin') || '';
 
   // A random key kept in this browser. It is what marks an app as "yours".
@@ -81,6 +84,10 @@
     return node;
   }
 
+  function logoSrc(app) {
+    return app.logoUrl || '/api/logo/' + app.id + '?v=' + (app.logoV || 0);
+  }
+
   function render() {
     var q = $('search').value.trim().toLowerCase();
     var shown = apps.filter(function (a) {
@@ -110,7 +117,7 @@
         var img = el('img');
         img.alt = '';
         img.referrerPolicy = 'no-referrer';
-        img.src = app.logoUrl || '/api/logo/' + app.id;
+        img.src = logoSrc(app);
         img.addEventListener('error', function () {
           badge.className = 'badge';
           badge.textContent = initials(app.name);
@@ -124,7 +131,18 @@
       if (app.description) tile.appendChild(el('span', 'tile-desc', app.description));
 
       if (!KIOSK && (app.mine || adminPin)) {
-        var rm = el('button', 'remove', '×');
+        var ed = el('button', 'tile-btn edit', '✎');
+        ed.type = 'button';
+        ed.title = 'Edit ' + app.name;
+        ed.setAttribute('aria-label', 'Edit ' + app.name);
+        ed.addEventListener('click', function (e) {
+          e.preventDefault();
+          e.stopPropagation();
+          openForm(app);
+        });
+        tile.appendChild(ed);
+
+        var rm = el('button', 'tile-btn remove', '×');
         rm.type = 'button';
         rm.title = 'Remove ' + app.name;
         rm.setAttribute('aria-label', 'Remove ' + app.name);
@@ -155,7 +173,7 @@
       .then(function (data) {
         var changed = JSON.stringify(data.apps) !== JSON.stringify(apps);
         apps = data.apps;
-        $('codeField').hidden = !data.submitCodeRequired;
+        submitCodeRequired = !!data.submitCodeRequired;
         $('manageBtn').hidden = !data.adminEnabled;
         if (changed || !quiet) render();
       })
@@ -195,6 +213,7 @@
     logoData = '';
     $('logoPreview').hidden = true;
     $('logoPreview').removeAttribute('src');
+    $('removeLogoBtn').hidden = true;
   }
 
   // Shrinks the chosen image to fit 256 x 256 and keeps it as a PNG data URL.
@@ -231,6 +250,7 @@
     readLogo(file)
       .then(function (data) {
         logoData = data;
+        logoRemoved = false;
         form.elements.logoUrl.value = '';
         $('logoPreview').src = data;
         $('logoPreview').hidden = false;
@@ -250,6 +270,13 @@
     linkOk = true;
     if (logoData) return;
     if (!/^https?:\/\//i.test(link)) {
+      // While editing, an app's stored logo stays in the preview until it is replaced or removed.
+      if (editing && editing.logo && !editing.logoUrl && !logoRemoved) {
+        preview.src = logoSrc(editing);
+        preview.hidden = false;
+        $('removeLogoBtn').hidden = false;
+        return;
+      }
       preview.hidden = true;
       preview.removeAttribute('src');
       return;
@@ -291,11 +318,34 @@
 
   $('search').addEventListener('input', render);
 
-  $('submitBtn').addEventListener('click', function () {
+  // Opens the form empty to submit a new app, or filled in to edit one.
+  function openForm(app) {
+    editing = app || null;
+    logoRemoved = false;
     form.reset();
     clearLogo();
     $('formError').hidden = true;
+    $('formTitle').textContent = app ? 'Edit app' : 'Submit an app';
+    $('saveBtn').textContent = app ? 'Save changes' : 'Add to library';
+    $('codeField').hidden = !!app || !submitCodeRequired;
+    if (app) {
+      form.elements.name.value = app.name;
+      form.elements.url.value = app.url;
+      form.elements.description.value = app.description;
+      form.elements.mode.value = app.mode;
+      form.elements.logoUrl.value = app.logoUrl || '';
+    }
+    showLinkPreview();
     dialog.showModal();
+  }
+
+  $('submitBtn').addEventListener('click', function () { openForm(null); });
+
+  $('removeLogoBtn').addEventListener('click', function () {
+    logoRemoved = true;
+    form.elements.logo.value = '';
+    form.elements.logoUrl.value = '';
+    clearLogo();
   });
   $('cancelBtn').addEventListener('click', function () { dialog.close(); });
 
@@ -310,6 +360,8 @@
       logo: logoData,
       logoUrl: logoData ? '' : form.elements.logoUrl.value.trim(),
     };
+    var target = editing;
+    if (target && !data.logo && !data.logoUrl && (logoRemoved || target.logoUrl)) data.removeLogo = true;
     var err = $('formError');
     err.hidden = true;
     if (data.logoUrl && !linkOk) {
@@ -318,11 +370,15 @@
       return;
     }
     $('saveBtn').disabled = true;
-    $('saveBtn').textContent = 'Adding…';
-    request('POST', '/api/apps', data)
+    $('saveBtn').textContent = target ? 'Saving…' : 'Adding…';
+    var call = target
+      ? request('PATCH', '/api/apps/' + target.id, data, !target.mine && adminPin ? { 'x-admin-pin': adminPin } : {})
+      : request('POST', '/api/apps', data);
+    call
       .then(function (out) {
         dialog.close();
-        toast(out.note ? 'Added. ' + out.note : 'Added ' + out.app.name + '.', out.note ? 8000 : 4000);
+        var done = target ? 'Saved' : 'Added';
+        toast(out.note ? done + '. ' + out.note : done + ' ' + out.app.name + '.', out.note ? 8000 : 4000);
         return load();
       })
       .catch(function (e2) {
@@ -331,7 +387,7 @@
       })
       .then(function () {
         $('saveBtn').disabled = false;
-        $('saveBtn').textContent = 'Add to library';
+        $('saveBtn').textContent = target ? 'Save changes' : 'Add to library';
       });
   });
 
