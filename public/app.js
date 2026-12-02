@@ -109,7 +109,8 @@
         var badge = el('span', 'badge has-logo');
         var img = el('img');
         img.alt = '';
-        img.src = '/api/logo/' + app.id;
+        img.referrerPolicy = 'no-referrer';
+        img.src = app.logoUrl || '/api/logo/' + app.id;
         img.addEventListener('error', function () {
           badge.className = 'badge';
           badge.textContent = initials(app.name);
@@ -196,10 +197,12 @@
     $('logoPreview').removeAttribute('src');
   }
 
-  // Shrinks the chosen PNG to fit 256 x 256 and keeps it as a data URL.
+  // Shrinks the chosen image to fit 256 x 256 and keeps it as a PNG data URL.
   function readLogo(file) {
     return new Promise(function (resolve, reject) {
-      if (file.type !== 'image/png') return reject(new Error('The logo must be a PNG image.'));
+      if (file.type !== 'image/png' && file.type !== 'image/jpeg') {
+        return reject(new Error('The logo must be a PNG or JPEG image.'));
+      }
       var url = URL.createObjectURL(file);
       var img = new Image();
       img.onload = function () {
@@ -213,7 +216,7 @@
       };
       img.onerror = function () {
         URL.revokeObjectURL(url);
-        reject(new Error('That file could not be read as a PNG image.'));
+        reject(new Error('That file could not be read as an image.'));
       };
       img.src = url;
     });
@@ -224,10 +227,11 @@
     var err = $('formError');
     err.hidden = true;
     clearLogo();
-    if (!file) return;
+    if (!file) return showLinkPreview();
     readLogo(file)
       .then(function (data) {
         logoData = data;
+        form.elements.logoUrl.value = '';
         $('logoPreview').src = data;
         $('logoPreview').hidden = false;
       })
@@ -236,6 +240,32 @@
         err.textContent = e.message;
         err.hidden = false;
       });
+  });
+
+  // A logo link is shown as typed; the browser loads it straight from that address.
+  var linkOk = true;
+  function showLinkPreview() {
+    var link = form.elements.logoUrl.value.trim();
+    var preview = $('logoPreview');
+    linkOk = true;
+    if (logoData) return;
+    if (!/^https?:\/\//i.test(link)) {
+      preview.hidden = true;
+      preview.removeAttribute('src');
+      return;
+    }
+    linkOk = false;
+    preview.src = link;
+    preview.hidden = false;
+  }
+  $('logoPreview').addEventListener('load', function () { linkOk = true; });
+  $('logoPreview').addEventListener('error', function () { this.hidden = true; });
+  form.elements.logoUrl.addEventListener('input', function () {
+    if (form.elements.logoUrl.value.trim() && logoData) {
+      form.elements.logo.value = '';
+      logoData = '';
+    }
+    showLinkPreview();
   });
 
   // ----- kiosk viewer -----
@@ -278,9 +308,15 @@
       mode: form.elements.mode.value,
       code: form.elements.code.value,
       logo: logoData,
+      logoUrl: logoData ? '' : form.elements.logoUrl.value.trim(),
     };
     var err = $('formError');
     err.hidden = true;
+    if (data.logoUrl && !linkOk) {
+      err.textContent = 'That logo link did not load as an image. Check the link, or upload the file instead.';
+      err.hidden = false;
+      return;
+    }
     $('saveBtn').disabled = true;
     $('saveBtn').textContent = 'Adding…';
     request('POST', '/api/apps', data)

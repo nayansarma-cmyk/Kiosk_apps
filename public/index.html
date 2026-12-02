@@ -51,11 +51,14 @@
       <label>Short description <span class="opt">optional</span>
         <input name="description" maxlength="80" autocomplete="off">
       </label>
-      <label>Logo <span class="opt">optional, PNG</span>
+      <label>Logo <span class="opt">optional, PNG or JPEG</span>
         <span class="logo-row">
-          <img id="logoPreview" class="logo-preview" alt="" hidden>
-          <input name="logo" type="file" accept="image/png">
+          <img id="logoPreview" class="logo-preview" alt="" referrerpolicy="no-referrer" hidden>
+          <input name="logo" type="file" accept="image/png,image/jpeg">
         </span>
+      </label>
+      <label>Or a link to a logo image <span class="opt">optional</span>
+        <input name="logoUrl" inputmode="url" placeholder="https://" maxlength="2000" autocomplete="off">
       </label>
       <label>On the kiosk, open it
         <select name="mode">
