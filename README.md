@@ -30,13 +30,15 @@ Set these as environment variables on the host.
 
 ### Vercel
 
-Vercel serves `public/` as static files and `api/` as functions. It has no disk that lasts, so the app list is kept in an Upstash Redis database:
+Vercel serves `public/` as static files and `api/` as functions. It has no disk that lasts, so the app list is kept in a database:
 
-1. In the Vercel project, open **Storage**, create an **Upstash for Redis** database, and connect it to the project. This adds `KV_REST_API_URL` and `KV_REST_API_TOKEN` (or `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN`) to the project's environment variables.
+1. Connect a database to the Vercel project. Either works:
+   - **Supabase**: the integration adds `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY`. Then run `supabase.sql` once in the Supabase SQL editor to create the table.
+   - **Upstash for Redis**: the integration adds `KV_REST_API_URL` and `KV_REST_API_TOKEN` (or `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN`). Nothing else to set up.
 2. Add `ADMIN_PIN` and, if you want one, `SUBMIT_CODE` under **Settings → Environment Variables**.
 3. Redeploy so the functions pick up the new variables.
 
-Until the database is connected, the page loads but shows "Storage is not set up yet".
+Until this is done, the page loads but shows a message saying what is missing.
 
 ### Hosts with a disk
 
