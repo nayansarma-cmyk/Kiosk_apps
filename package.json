@@ -1,0 +1,13 @@
+{
+  "name": "kiosk-app-library",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A shared library of web apps for a touchscreen kiosk",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
