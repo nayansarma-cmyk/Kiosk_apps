@@ -142,8 +142,8 @@ h1 {
   flex: none;
 }
 
-.badge img { width: 100%; height: 100%; object-fit: contain; border-radius: inherit; }
-.badge.has-logo { background: #fff; padding: 4px; }
+.badge img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.badge.has-logo { display: block; background: #fff; padding: 0; overflow: hidden; }
 
 .tile-name {
   margin-top: auto;
