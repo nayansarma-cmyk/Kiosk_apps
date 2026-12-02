@@ -142,6 +142,9 @@ h1 {
   flex: none;
 }
 
+.badge img { width: 100%; height: 100%; object-fit: contain; border-radius: inherit; }
+.badge.has-logo { background: #fff; padding: 4px; }
+
 .tile-name {
   margin-top: auto;
   font-size: 21px;
@@ -222,6 +225,9 @@ dialog input, dialog select {
   border-radius: 10px;
 }
 dialog input:focus, dialog select:focus { outline: 3px solid rgba(79, 157, 124, 0.4); border-color: #4f9d7c; }
+.logo-row { display: flex; align-items: center; gap: 10px; margin-top: 6px; }
+.logo-row input { margin-top: 0; padding: 8px; font-size: 13px; }
+.logo-preview { width: 44px; height: 44px; flex: none; object-fit: contain; border: 1px solid var(--line); border-radius: 10px; background: #fff; }
 .opt { font-weight: 400; color: var(--muted); }
 .error { margin: 0 0 14px; color: #a12222; font-size: 13px; }
 .actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 20px; }
@@ -272,6 +278,7 @@ body.kiosk .edit-only { display: none !important; }
 body.kiosk .grid { grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 18px; }
 body.kiosk .tile { padding: 22px; }
 body.kiosk .tile-name { font-size: 26px; }
+body.kiosk .badge { width: 60px; height: 60px; border-radius: 15px; font-size: 24px; }
 body.kiosk .tile-desc { font-size: 14px; }
 body.kiosk .search { height: 58px; }
 body.kiosk .search input { font-size: 17px; }

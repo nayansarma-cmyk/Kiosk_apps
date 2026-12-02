@@ -51,6 +51,12 @@
       <label>Short description <span class="opt">optional</span>
         <input name="description" maxlength="80" autocomplete="off">
       </label>
+      <label>Logo <span class="opt">optional, PNG</span>
+        <span class="logo-row">
+          <img id="logoPreview" class="logo-preview" alt="" hidden>
+          <input name="logo" type="file" accept="image/png">
+        </span>
+      </label>
       <label>On the kiosk, open it
         <select name="mode">
           <option value="auto">Automatically (recommended)</option>

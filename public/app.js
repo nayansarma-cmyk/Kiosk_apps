@@ -105,7 +105,20 @@
         tile.target = '_blank';
         tile.rel = 'noopener';
       }
-      tile.appendChild(el('span', 'badge', initials(app.name)));
+      if (app.logo) {
+        var badge = el('span', 'badge has-logo');
+        var img = el('img');
+        img.alt = '';
+        img.src = '/api/logo/' + app.id;
+        img.addEventListener('error', function () {
+          badge.className = 'badge';
+          badge.textContent = initials(app.name);
+        });
+        badge.appendChild(img);
+        tile.appendChild(badge);
+      } else {
+        tile.appendChild(el('span', 'badge', initials(app.name)));
+      }
       tile.appendChild(el('span', 'tile-name', app.name));
       if (app.description) tile.appendChild(el('span', 'tile-desc', app.description));
 
@@ -173,6 +186,58 @@
     render();
   }
 
+  // ----- logo -----
+
+  var logoData = '';
+
+  function clearLogo() {
+    logoData = '';
+    $('logoPreview').hidden = true;
+    $('logoPreview').removeAttribute('src');
+  }
+
+  // Shrinks the chosen PNG to fit 256 x 256 and keeps it as a data URL.
+  function readLogo(file) {
+    return new Promise(function (resolve, reject) {
+      if (file.type !== 'image/png') return reject(new Error('The logo must be a PNG image.'));
+      var url = URL.createObjectURL(file);
+      var img = new Image();
+      img.onload = function () {
+        var scale = Math.min(1, 256 / Math.max(img.width, img.height));
+        var canvas = document.createElement('canvas');
+        canvas.width = Math.max(1, Math.round(img.width * scale));
+        canvas.height = Math.max(1, Math.round(img.height * scale));
+        canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+        URL.revokeObjectURL(url);
+        resolve(canvas.toDataURL('image/png'));
+      };
+      img.onerror = function () {
+        URL.revokeObjectURL(url);
+        reject(new Error('That file could not be read as a PNG image.'));
+      };
+      img.src = url;
+    });
+  }
+
+  form.elements.logo.addEventListener('change', function () {
+    var file = form.elements.logo.files[0];
+    var err = $('formError');
+    err.hidden = true;
+    clearLogo();
+    if (!file) return;
+    readLogo(file)
+      .then(function (data) {
+        logoData = data;
+        $('logoPreview').src = data;
+        $('logoPreview').hidden = false;
+      })
+      .catch(function (e) {
+        form.elements.logo.value = '';
+        err.textContent = e.message;
+        err.hidden = false;
+      });
+  });
+
   // ----- kiosk viewer -----
 
   function openViewer(app) {
@@ -198,6 +263,7 @@
 
   $('submitBtn').addEventListener('click', function () {
     form.reset();
+    clearLogo();
     $('formError').hidden = true;
     dialog.showModal();
   });
@@ -211,6 +277,7 @@
       description: form.elements.description.value,
       mode: form.elements.mode.value,
       code: form.elements.code.value,
+      logo: logoData,
     };
     var err = $('formError');
     err.hidden = true;
