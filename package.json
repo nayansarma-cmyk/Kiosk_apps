@@ -3,9 +3,9 @@
   "version": "1.0.0",
   "private": true,
   "description": "A shared library of web apps for a touchscreen kiosk",
-  "main": "server.js",
+  "main": "serve.js",
   "scripts": {
-    "start": "node server.js"
+    "start": "node serve.js"
   },
   "engines": {
     "node": ">=18"

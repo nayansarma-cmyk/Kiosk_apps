@@ -7,7 +7,7 @@ A shared library of web apps for a touchscreen kiosk. People add and remove link
 Needs Node 18 or later. There are no packages to install.
 
 ```
-node server.js
+node serve.js
 ```
 
 - Library, for adding and removing apps: `http://localhost:3000/`
@@ -28,13 +28,23 @@ Set these as environment variables on the host.
 
 ## Hosting
 
-The app list is one JSON file, so the host must keep `DATA_DIR` on storage that survives restarts and deploys:
+### Vercel
+
+Vercel serves `public/` as static files and `api/` as functions. It has no disk that lasts, so the app list is kept in an Upstash Redis database:
+
+1. In the Vercel project, open **Storage**, create an **Upstash for Redis** database, and connect it to the project. This adds `KV_REST_API_URL` and `KV_REST_API_TOKEN` (or `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN`) to the project's environment variables.
+2. Add `ADMIN_PIN` and, if you want one, `SUBMIT_CODE` under **Settings → Environment Variables**.
+3. Redeploy so the functions pick up the new variables.
+
+Until the database is connected, the page loads but shows "Storage is not set up yet".
+
+### Hosts with a disk
+
+Without the Redis variables, the app list is one JSON file, so the host must keep `DATA_DIR` on storage that survives restarts and deploys:
 
 - **Azure App Service (Linux, Node)**: deploy the folder and set `DATA_DIR=/home/data`.
 - **Render, Railway, Fly.io**: attach a persistent disk or volume and point `DATA_DIR` at it.
 - **Any container host**: use the `Dockerfile` and mount a volume at `/data`.
-
-Serverless hosts with no disk (Vercel, Netlify, Cloudflare Workers) will not keep the list.
 
 Serve it over HTTPS, and run a single instance.
 
